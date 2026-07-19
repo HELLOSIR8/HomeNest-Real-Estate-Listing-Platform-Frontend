@@ -1,0 +1,53 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>React Frontend (CDN)</title>
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <!-- React & ReactDOM via CDN -->
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <!-- Babel for JSX in the browser (dev only) -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <style>
+      body { font-family: Arial, sans-serif; padding: 20px; }
+      button { padding: 8px 12px; }
+    </style>
+  </head>
+  <body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+      const { useState } = React;
+
+      function App() {
+        const [data, setData] = useState(null);
+        const [loading, setLoading] = useState(false);
+        const fetchHello = async () => {
+          setLoading(true);
+          try {
+            const res = await fetch('http://localhost:3000/api/hello');
+            const json = await res.json();
+            setData(json);
+          } catch (err) {
+            setData({ error: err.message });
+          } finally {
+            setLoading(false);
+          }
+        };
+
+        return (
+          <div>
+            <h1>React Frontend (CDN)</h1>
+            <button onClick={fetchHello} disabled={loading}>
+              {loading ? 'Loading...' : 'Call Backend'}
+            </button>
+            <pre style={{ marginTop: 16 }}>{data ? JSON.stringify(data, null, 2) : 'No data yet'}</pre>
+          </div>
+        );
+      }
+
+      ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+    </script>
+  </body>
+</html>

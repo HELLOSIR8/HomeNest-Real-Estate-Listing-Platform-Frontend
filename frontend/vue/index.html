@@ -1,0 +1,41 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>Vue Frontend (CDN)</title>
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+    <style>
+      body { font-family: Arial, sans-serif; padding: 20px; }
+      button { padding: 8px 12px; }
+    </style>
+  </head>
+  <body>
+    <div id="app">
+      <h1>Vue Frontend (CDN)</h1>
+      <button @click="fetchHello" :disabled="loading">{{ loading ? 'Loading...' : 'Call Backend' }}</button>
+      <pre style="margin-top:16px">{{ data ? JSON.stringify(data, null, 2) : 'No data yet' }}</pre>
+    </div>
+
+    <script>
+      const { createApp, ref } = Vue;
+      createApp({
+        setup() {
+          const data = ref(null);
+          const loading = ref(false);
+          const fetchHello = async () => {
+            loading.value = true;
+            try {
+              const res = await fetch('http://localhost:3000/api/hello');
+              data.value = await res.json();
+            } catch (err) {
+              data.value = { error: err.message };
+            } finally {
+              loading.value = false;
+            }
+          };
+          return { data, loading, fetchHello };
+        }
+      }).mount('#app');
+    </script>
+  </body>
+</html>
